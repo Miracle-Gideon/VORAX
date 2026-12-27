@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets / local config — never commit these
+.env
+config.yaml
+*vault*.yaml
+
+# Runtime output — engagement-specific, not source
+*.log
+logs/
+audit*.jsonl
+
+# OS cruft
+.DS_Store
