@@ -1,0 +1,18 @@
+# Maps a finding's identifier (a CVE id, or a generic vuln class like
+# "sqli-generic") to which registered adapter names can detect, verify,
+# or exploit it. Pure data lookup — a finding is routed to its next
+# stage deterministically, never by AI judgment.
+#
+# validate_adapters_exist() in core/adapter_map.py checks every name
+# below against the live registry and flags anything that doesn't
+# exist yet — expected right now for the Phase 3 adapters that aren't
+# built yet (nuclei, sqlmap_verify, sqlmap_exploit).
+
+open-service-generic:
+  detect_adapter: nmap
+
+sqli-generic:
+  detect_adapter: nuclei
+  verify_adapter: sqlmap_verify
+  exploit_adapter: sqlmap_exploit
+  exploit_requires_signoff: true
