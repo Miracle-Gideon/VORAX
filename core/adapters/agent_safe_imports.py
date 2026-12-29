@@ -15,6 +15,8 @@ Rule for future adapters:
 """
 
 from core.adapters.devices.nmap import NmapAdapter  # noqa: F401
+from core.adapters.sites.amass import AmassAdapter  # noqa: F401
+from core.adapters.sites.nuclei import NucleiAdapter  # noqa: F401
 
-# Future Tier 0/1 adapters (Nuclei, Amass, ZAP, NetExec enum-only mode,
-# etc.) get their imports added here as they're built in later phases.
+# Future Tier 0/1 adapters (ZAP, NetExec enum-only mode, etc.) get
+# their imports added here as they're built in later phases.

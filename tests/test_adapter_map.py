@@ -22,14 +22,13 @@ def test_unknown_finding_key_returns_none():
     assert m.entry_for("not-a-real-finding-type") is None
 
 
-def test_validate_flags_not_yet_built_phase3_adapters():
-    # sqli-generic references nuclei/sqlmap_verify/sqlmap_exploit, none of
-    # which exist yet in Phase 2 — this should be flagged, not silently
-    # ignored, so a real missing-adapter bug can't hide the same way later.
+def test_validate_flags_remaining_unbuilt_adapters():
+    # sqli-generic references nuclei/sqlmap_verify/sqlmap_exploit.
+    # As of Phase 3, nuclei is built and must resolve cleanly — only
+    # the still-unbuilt sqlmap adapters should be flagged.
     m = AdapterMap.from_yaml(MAP_PATH)
     problems = m.validate_adapters_exist()
-    assert any("nuclei" in p for p in problems)
     assert any("sqlmap_verify" in p for p in problems)
     assert any("sqlmap_exploit" in p for p in problems)
-    # the one adapter that DOES exist (nmap) must NOT be flagged
+    assert not any("nuclei" in p for p in problems), "nuclei is built now — should resolve cleanly"
     assert not any("open-service-generic" in p and "nmap" in p for p in problems)
