@@ -20,7 +20,17 @@ from core.adapters.sites.amass import AmassAdapter  # noqa: F401
 from core.adapters.sites.nuclei import NucleiAdapter  # noqa: F401
 from core.adapters.sites.httpx_adapter import HttpxAdapter  # noqa: F401
 from core.adapters.sites.testssl import TestsslAdapter  # noqa: F401
+from core.adapters.sites.zap import ZapBaselineAdapter, ZapFullAdapter  # noqa: F401
+from core.adapters.sites.sqlmap_verify import SqlmapVerifyAdapter  # noqa: F401
+from core.adapters.sites.commix_verify import CommixVerifyAdapter  # noqa: F401
 from core.adapters.enrichment.searchsploit import SearchsploitAdapter  # noqa: F401
 
-# Future Tier 0/1 adapters (ZAP, NetExec enum-only mode, etc.) get
-# their imports added here as they're built in later phases.
+# IMPORTANT: sqlmap_exploit.py and commix_exploit.py must NEVER be
+# imported here, even transitively. Each exploit variant lives in its
+# OWN file, separate from its verify counterpart above, specifically
+# so this file can import "just the safe one" without Python executing
+# the exploit class's @register_adapter decorator as a side effect of
+# loading a shared module. See sqlmap_verify.py's docstring.
+
+# Future Tier 0/1 adapters (NetExec enum-only mode, BloodHound, etc.)
+# get their imports added here as they're built in later phases.

@@ -22,13 +22,20 @@ def test_unknown_finding_key_returns_none():
     assert m.entry_for("not-a-real-finding-type") is None
 
 
-def test_validate_flags_remaining_unbuilt_adapters():
-    # sqli-generic references nuclei/sqlmap_verify/sqlmap_exploit.
-    # As of Phase 3, nuclei is built and must resolve cleanly — only
-    # the still-unbuilt sqlmap adapters should be flagged.
+def test_validate_resolves_cleanly_now_everything_is_built():
+    # As of Phase 6 batch 2, every adapter referenced in the map
+    # (nmap, nuclei, sqlmap_verify/exploit, commix_verify/exploit)
+    # actually exists — this should come back clean, with nothing
+    # flagged. This test previously asserted the OPPOSITE (specific
+    # adapters missing) at earlier phases; update expectations here
+    # again if adapter_map.yaml grows new not-yet-built references.
     m = AdapterMap.from_yaml(MAP_PATH)
     problems = m.validate_adapters_exist()
-    assert any("sqlmap_verify" in p for p in problems)
-    assert any("sqlmap_exploit" in p for p in problems)
-    assert not any("nuclei" in p for p in problems), "nuclei is built now — should resolve cleanly"
-    assert not any("open-service-generic" in p and "nmap" in p for p in problems)
+    assert problems == [], f"unexpected unresolved adapter references: {problems}"
+
+
+def test_cmdi_generic_resolves():
+    m = AdapterMap.from_yaml(MAP_PATH)
+    entry = m.entry_for("cmdi-generic")
+    assert entry.verify_adapter == "commix_verify"
+    assert entry.exploit_adapter == "commix_exploit"

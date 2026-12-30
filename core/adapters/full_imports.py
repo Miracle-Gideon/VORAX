@@ -11,5 +11,7 @@ want core.adapters.agent_safe_imports instead.
 from core.adapters.agent_safe_imports import *  # noqa: F401,F403
 
 from core.adapters.devices.metasploit import MetasploitAdapter  # noqa: F401
+from core.adapters.sites.sqlmap_exploit import SqlmapExploitAdapter  # noqa: F401
+from core.adapters.sites.commix_exploit import CommixExploitAdapter  # noqa: F401
 
 # Future Tier 2 (exploit) adapters get imported here, and ONLY here.

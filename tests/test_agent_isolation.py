@@ -55,13 +55,26 @@ def _run_probe(template: str) -> set[str]:
 def test_agent_process_never_sees_exploit_adapters():
     names = _run_probe(AGENT_PROBE)
     assert "nmap" in names
-    assert "metasploit" not in names, (
-        "metasploit is reachable from an agent-only import — "
-        "the Tier 2 boundary is broken"
-    )
+    for exploit_name in ("metasploit", "sqlmap_exploit", "commix_exploit"):
+        assert exploit_name not in names, (
+            f"'{exploit_name}' is reachable from an agent-only import — "
+            "the Tier 2 boundary is broken. (This exact bug happened once: "
+            "sqlmap_verify and sqlmap_exploit were defined in the same "
+            "module, so importing 'just the verify class' still executed "
+            "the exploit class's @register_adapter decorator as a side "
+            "effect of loading the shared file. Fix is one file per tier —"
+            " see sqlmap_verify.py / sqlmap_exploit.py.)"
+        )
+
+
+def test_agent_process_still_sees_the_verify_counterparts():
+    # Confirms the fix didn't overcorrect into hiding the SAFE variants too.
+    names = _run_probe(AGENT_PROBE)
+    assert {"sqlmap_verify", "commix_verify", "zap_baseline", "zap_full"} <= names
 
 
 def test_human_process_sees_everything():
     names = _run_probe(FULL_PROBE)
     assert "nmap" in names
-    assert "metasploit" in names
+    for exploit_name in ("metasploit", "sqlmap_exploit", "commix_exploit"):
+        assert exploit_name in names

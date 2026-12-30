@@ -16,3 +16,9 @@ sqli-generic:
   verify_adapter: sqlmap_verify
   exploit_adapter: sqlmap_exploit
   exploit_requires_signoff: true
+
+cmdi-generic:
+  detect_adapter: nuclei
+  verify_adapter: commix_verify
+  exploit_adapter: commix_exploit
+  exploit_requires_signoff: true
