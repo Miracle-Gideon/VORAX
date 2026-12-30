@@ -15,8 +15,12 @@ Rule for future adapters:
 """
 
 from core.adapters.devices.nmap import NmapAdapter  # noqa: F401
+from core.adapters.devices.shodan_adapter import ShodanAdapter  # noqa: F401
 from core.adapters.sites.amass import AmassAdapter  # noqa: F401
 from core.adapters.sites.nuclei import NucleiAdapter  # noqa: F401
+from core.adapters.sites.httpx_adapter import HttpxAdapter  # noqa: F401
+from core.adapters.sites.testssl import TestsslAdapter  # noqa: F401
+from core.adapters.enrichment.searchsploit import SearchsploitAdapter  # noqa: F401
 
 # Future Tier 0/1 adapters (ZAP, NetExec enum-only mode, etc.) get
 # their imports added here as they're built in later phases.

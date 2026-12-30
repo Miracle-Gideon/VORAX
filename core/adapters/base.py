@@ -29,6 +29,8 @@ class AdapterMeta:
     binary: str | None = None   # the CLI binary this adapter shells out to, if any
     free_tier: bool = True
     description: str = ""
+    touches_target: bool = True  # False for purely local/offline lookups (e.g. searchsploit)
+    # that don't act against any network target — see Orchestrator.run_module()
 
 
 class BaseAdapter(ABC):

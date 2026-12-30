@@ -120,6 +120,37 @@ def test_audit_log_records_the_denied_tier_attempt(orchestrator):
     assert any(r["allowed"] is False and r["actor"] == "agent" for r in records)
 
 
+def test_touches_target_false_adapter_skips_scope_check_but_not_stage_check(orchestrator, monkeypatch):
+    # searchsploit's "target" is a search term, not a host — scope_gate's
+    # WHERE check (is_in_scope) must NOT apply, since "Apache 2.4.49"
+    # will never match a domain/CIDR pattern and would wrongly deny this
+    # otherwise. WHAT KIND (stage) still applies: searchsploit is a
+    # "detect" stage adapter, which this scope's allowed_stages includes.
+    from core.adapters.enrichment.searchsploit import SearchsploitAdapter
+
+    async def fake(*a, **k):
+        return ('{"RESULTS_EXPLOIT": []}', "", 0)
+
+    monkeypatch.setattr(SearchsploitAdapter, "_run_subprocess", fake)
+    findings = asyncio.run(orchestrator.run_module("searchsploit", "Apache 2.4.49", actor="agent"))
+    assert len(findings) == 1
+    assert findings[0].in_scope is True  # always True for touches_target=False
+
+
+def test_touches_target_false_adapter_still_blocked_outside_engagement_window():
+    from core.adapters.enrichment.searchsploit import SearchsploitAdapter
+
+    expired_scope = make_scope(
+        valid_from=datetime.now(timezone.utc) - timedelta(days=30),
+        valid_until=datetime.now(timezone.utc) - timedelta(days=1),
+    )
+    tmp = os.path.join(tempfile.mkdtemp(), "audit.jsonl")
+    orch = Orchestrator(scope=expired_scope, audit=AuditLogger(tmp))
+
+    with pytest.raises(ScopeDenied):
+        asyncio.run(orch.run_module("searchsploit", "Apache 2.4.49", actor="agent"))
+
+
 def test_in_scope_only_filters_correctly(orchestrator, monkeypatch):
     from core.adapters.sites.amass import AmassAdapter
 

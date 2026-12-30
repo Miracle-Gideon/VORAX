@@ -31,7 +31,7 @@ from core.audit import AuditLogger
 from core.registry import get_adapter, list_adapters, Tier
 from core.schemas.finding import Finding
 from core.schemas.scope import ScopeFile
-from core.scope_gate import authorize, is_in_scope, ScopeDenied
+from core.scope_gate import authorize, is_in_scope, is_engagement_active, check_stage_allowed, ScopeDenied
 
 
 class TierDenied(Exception):
@@ -90,7 +90,20 @@ class Orchestrator:
             )
 
         try:
-            authorize(target, registered.meta.stage, self.scope, mitm_segment=mitm_segment)
+            if registered.meta.touches_target:
+                authorize(target, registered.meta.stage, self.scope, mitm_segment=mitm_segment)
+            else:
+                # Purely local/offline lookups (e.g. searchsploit) have no
+                # real network target to validate — "target" here is just
+                # a search term, not a host. Scope's WHERE dimension
+                # doesn't apply, but WHEN (engagement window) and WHAT KIND
+                # (stage) still do, so those two checks still run.
+                if not is_engagement_active(self.scope):
+                    raise ScopeDenied(f"engagement {self.scope.engagement_id} is not currently active")
+                if not check_stage_allowed(registered.meta.stage, self.scope):
+                    raise ScopeDenied(
+                        f"stage '{registered.meta.stage.value}' is not authorized for this engagement"
+                    )
         except ScopeDenied as e:
             self.audit.log_decision(
                 engagement_id=self.scope.engagement_id,
@@ -120,8 +133,12 @@ class Orchestrator:
         # they come back in_scope=False from the adapter (see its
         # docstring), and are only ever promoted to True here, by actually
         # checking them against the scope file.
+        #
+        # Exception: adapters with touches_target=False (e.g. searchsploit)
+        # report on a search term, not a host — there is no scope concept
+        # to violate, so they're always safe to include as-is.
         for f in findings:
-            f.in_scope = is_in_scope(f.target, self.scope)
+            f.in_scope = True if not registered.meta.touches_target else is_in_scope(f.target, self.scope)
 
         self.audit.log_module_run(
             engagement_id=self.scope.engagement_id,
