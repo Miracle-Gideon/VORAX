@@ -2,3 +2,5 @@ pydantic>=2.6,<3
 pytest>=8.0
 PyYAML>=6.0
 requests>=2.31
+python-gvm>=24.0
+lxml>=5.0

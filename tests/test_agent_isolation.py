@@ -72,7 +72,7 @@ def test_agent_process_still_sees_the_verify_counterparts():
     names = _run_probe(AGENT_PROBE)
     assert {
         "sqlmap_verify", "commix_verify", "zap_baseline", "zap_full",
-        "netexec_enum", "bloodhound",
+        "netexec_enum", "bloodhound", "greenbone",
     } <= names
 
 

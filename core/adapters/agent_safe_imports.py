@@ -18,6 +18,7 @@ from core.adapters.devices.nmap import NmapAdapter  # noqa: F401
 from core.adapters.devices.shodan_adapter import ShodanAdapter  # noqa: F401
 from core.adapters.devices.netexec_enum import NetexecEnumAdapter  # noqa: F401
 from core.adapters.devices.bloodhound_adapter import BloodhoundAdapter  # noqa: F401
+from core.adapters.devices.greenbone import GreenboneAdapter  # noqa: F401
 from core.adapters.sites.amass import AmassAdapter  # noqa: F401
 from core.adapters.sites.nuclei import NucleiAdapter  # noqa: F401
 from core.adapters.sites.httpx_adapter import HttpxAdapter  # noqa: F401
