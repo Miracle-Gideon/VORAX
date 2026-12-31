@@ -55,7 +55,7 @@ def _run_probe(template: str) -> set[str]:
 def test_agent_process_never_sees_exploit_adapters():
     names = _run_probe(AGENT_PROBE)
     assert "nmap" in names
-    for exploit_name in ("metasploit", "sqlmap_exploit", "commix_exploit"):
+    for exploit_name in ("metasploit", "sqlmap_exploit", "commix_exploit", "netexec_exploit"):
         assert exploit_name not in names, (
             f"'{exploit_name}' is reachable from an agent-only import — "
             "the Tier 2 boundary is broken. (This exact bug happened once: "
@@ -70,11 +70,14 @@ def test_agent_process_never_sees_exploit_adapters():
 def test_agent_process_still_sees_the_verify_counterparts():
     # Confirms the fix didn't overcorrect into hiding the SAFE variants too.
     names = _run_probe(AGENT_PROBE)
-    assert {"sqlmap_verify", "commix_verify", "zap_baseline", "zap_full"} <= names
+    assert {
+        "sqlmap_verify", "commix_verify", "zap_baseline", "zap_full",
+        "netexec_enum", "bloodhound",
+    } <= names
 
 
 def test_human_process_sees_everything():
     names = _run_probe(FULL_PROBE)
     assert "nmap" in names
-    for exploit_name in ("metasploit", "sqlmap_exploit", "commix_exploit"):
+    for exploit_name in ("metasploit", "sqlmap_exploit", "commix_exploit", "netexec_exploit"):
         assert exploit_name in names

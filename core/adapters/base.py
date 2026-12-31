@@ -45,16 +45,19 @@ class BaseAdapter(ABC):
         raise NotImplementedError
 
     async def _run_subprocess(
-        self, *args: str, timeout: int = 300
+        self, *args: str, timeout: int = 300, cwd: str | None = None
     ) -> tuple[str, str, int]:
         """Shared helper: run a CLI tool asynchronously and capture its
         output. Adapters that wrap a binary should go through this
         rather than calling subprocess directly, so timeout handling
-        and decoding behavior stay consistent across every adapter."""
+        and decoding behavior stay consistent across every adapter.
+        cwd is for tools (e.g. bloodhound-python) that write their
+        output as files into the working directory rather than stdout."""
         proc = await asyncio.create_subprocess_exec(
             *args,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            cwd=cwd,
         )
         try:
             stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
