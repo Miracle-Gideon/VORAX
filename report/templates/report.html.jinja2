@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VORAX Security Assessment Report — {{ ctx.client_name }}</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a; margin: 0; background: #fff; }
+  .page { max-width: 800px; margin: 0 auto; padding: 48px 32px; }
+  h1, h2, h3 { font-family: Arial, sans-serif; color: #0f2233; }
+  .cover { text-align: center; padding-top: 100px; }
+  .cover h1 { font-size: 32px; margin-bottom: 8px; letter-spacing: 2px; }
+  .cover .subtitle { font-size: 16px; color: #555; margin-bottom: 48px; }
+  .cover table { margin: 0 auto; text-align: left; }
+  .cover td { padding: 4px 12px; }
+  .confidential { margin-top: 80px; font-size: 12px; color: #888; border-top: 1px solid #ddd; padding-top: 16px; }
+  table.severity-counts { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  table.severity-counts th, table.severity-counts td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; }
+  .sev-critical { color: #7a0000; font-weight: bold; }
+  .sev-high { color: #b33000; font-weight: bold; }
+  .sev-medium { color: #9a7600; }
+  .sev-low { color: #2a6b2a; }
+  .sev-info { color: #555; }
+  .asset { border: 1px solid #ddd; border-radius: 4px; margin: 16px 0; padding: 16px; page-break-inside: avoid; }
+  .asset h3 { margin-top: 0; }
+  .finding { border-left: 3px solid #999; padding-left: 12px; margin: 12px 0; }
+  .finding.sev-critical-border { border-left-color: #7a0000; }
+  .finding.sev-high-border { border-left-color: #b33000; }
+  .finding.sev-medium-border { border-left-color: #9a7600; }
+  .finding.sev-low-border { border-left-color: #2a6b2a; }
+  .finding.sev-info-border { border-left-color: #999; }
+  .evidence { font-family: 'Courier New', monospace; background: #f5f5f5; padding: 8px;
+              font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+  .oos-note { background: #fff8e1; border: 1px solid #ffe0a3; padding: 12px; border-radius: 4px; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="page cover">
+  <h1>VORAX</h1>
+  <div class="subtitle">Security Assessment Report</div>
+  <table>
+    <tr><td>Client:</td><td><strong>{{ ctx.client_name }}</strong></td></tr>
+    <tr><td>Engagement ID:</td><td>{{ ctx.engagement_id }}</td></tr>
+    <tr><td>Authorized by:</td><td>{{ ctx.authorized_by }}</td></tr>
+    <tr><td>Engagement window:</td><td>{{ ctx.date_range }}</td></tr>
+    <tr><td>Report generated:</td><td>{{ ctx.generated_at.strftime('%B %d, %Y') }}</td></tr>
+  </table>
+  <div class="confidential">
+    CONFIDENTIAL — prepared for {{ ctx.client_name }} only. This report contains
+    sensitive security information and should be handled and distributed accordingly.
+  </div>
+</div>
+
+<div class="page page-break">
+  <h2>Executive Summary</h2>
+  {% set total = ctx.severity_counts.values() | sum %}
+  <p>
+    This assessment covered the authorized scope below during the engagement window.
+    {% if total == 0 %}
+      No findings were identified within the authorized scope during this engagement.
+    {% else %}
+      A total of {{ total }} finding{{ 's' if total != 1 else '' }} were identified within
+      the authorized scope, summarized by severity below.
+    {% endif %}
+  </p>
+  <table class="severity-counts">
+    <tr><th>Severity</th><th>Count</th></tr>
+    {% for sev in ['critical', 'high', 'medium', 'low', 'info'] %}
+    <tr><td class="sev-{{ sev }}">{{ sev | capitalize }}</td><td>{{ ctx.severity_counts.get(sev, 0) }}</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if ctx.top_findings %}
+  <h3>Top Findings</h3>
+  <ol>
+    {% for f in ctx.top_findings %}
+    <li><span class="sev-{{ f.severity }}">[{{ f.severity | upper }}]</span> {{ f.title }} — <code>{{ f.target }}</code></li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</div>
+
+<div class="page page-break">
+  <h2>Scope &amp; Methodology</h2>
+  <h3>Authorized targets</h3>
+  <ul>
+    {% for d in ctx.domains %}<li>{{ d }}</li>{% endfor %}
+    {% for r in ctx.ip_ranges %}<li>{{ r }}</li>{% endfor %}
+  </ul>
+  {% if ctx.excluded %}
+  <h3>Explicitly excluded</h3>
+  <ul>{% for e in ctx.excluded %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <h3>Stages performed</h3>
+  <p>{{ ctx.stages_run | join(', ') | capitalize }}</p>
+</div>
+
+<div class="page page-break">
+  <h2>Attack Surface &amp; Findings</h2>
+  {% if not ctx.assets %}
+    <p>No in-scope assets returned findings during this engagement.</p>
+  {% endif %}
+  {% for asset in ctx.assets %}
+  <div class="asset">
+    <h3>{{ asset.canonical_target }}</h3>
+    <p><em>Identified by: {{ asset.sources | join(', ') }}</em></p>
+    {% for f in asset.findings %}
+    <div class="finding sev-{{ f.severity }}-border">
+      <p><span class="sev-{{ f.severity }}">[{{ f.severity | upper }}]</span> <strong>{{ f.title }}</strong>{% if f.cve %} ({{ f.cve }}){% endif %}</p>
+      {% if f.description %}<p>{{ f.description }}</p>{% endif %}
+      {% if f.evidence %}<div class="evidence">{{ f.evidence }}</div>{% endif %}
+      <p><small>Source: {{ f.source_module }} &middot; Stage: {{ f.stage }}</small></p>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+{% if ctx.out_of_scope_findings %}
+<div class="page page-break">
+  <h2>Out-of-Scope Observations</h2>
+  <div class="oos-note">
+    <p>The following were observed during reconnaissance but fall outside the authorized
+    scope for this engagement. They are noted here for awareness only — no further
+    action was taken against them.</p>
+  </div>
+  <ul>
+    {% for f in ctx.out_of_scope_findings %}
+    <li>{{ f.title }} — <code>{{ f.target }}</code></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="page page-break">
+  <h2>Appendix: Tools Used</h2>
+  <ul>
+    {% for t in ctx.tools_used %}<li>{{ t }}</li>{% endfor %}
+  </ul>
+</div>
+
+</body>
+</html>

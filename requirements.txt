@@ -4,3 +4,5 @@ PyYAML>=6.0
 requests>=2.31
 python-gvm>=24.0
 lxml>=5.0
+Jinja2>=3.1
+WeasyPrint>=62.0
