@@ -6,3 +6,5 @@ python-gvm>=24.0
 lxml>=5.0
 Jinja2>=3.1
 WeasyPrint>=62.0
+rich>=13.7
+prompt_toolkit>=3.0

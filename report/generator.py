@@ -22,6 +22,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from core.correlation import correlate
+from core.enum_utils import enum_value
 from core.schemas.finding import Finding
 from core.schemas.scope import ScopeFile
 from report.scrubber import scrub_finding
@@ -51,8 +52,9 @@ def _normalize_enum_fields(finding: Finding) -> Finding:
     updates = {}
     for field_name in ("severity", "stage", "layer"):
         value = getattr(finding, field_name)
-        if hasattr(value, "value"):
-            updates[field_name] = value.value
+        normalized = enum_value(value)
+        if normalized != value:
+            updates[field_name] = normalized
     return finding.model_copy(update=updates) if updates else finding
 
 
